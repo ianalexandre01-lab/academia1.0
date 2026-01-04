@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de Treino - Adaptação B</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --success-color: #27ae60;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            padding-bottom: 60px;
+        }
+        
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .workout-card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .workout-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        
+        .exercise-header {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .exercise-number {
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .exercise-body {
+            padding: 20px;
+        }
+        
+        .exercise-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .form-control-sm {
+            max-width: 100px;
+        }
+        
+        .btn-custom {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            background-color: #2980b9;
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+        
+        .action-buttons {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 15px;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .action-btn {
+            flex: 1;
+            max-width: 200px;
+            padding: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .modal-title {
+            color: var(--primary-color);
+        }
+        
+        .footer-text {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .action-btn {
+                min-width: 45%;
+                margin-bottom: 5px;
+            }
+            
+            .detail-item {
+                min-width: 100px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .exercise-details {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .detail-item {
+                min-width: 100%;
+            }
+            
+            .action-btn {
+                min-width: 90%;
+                margin-bottom: 5px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .equipment-code {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--secondary-color);
+            padding: 10px;
+            border-radius: 0 5px 5px 0;
+            margin-bottom: 15px;
+        }
+        
+        .completed {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .complete-checkbox {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .chart-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .weight-input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .weight-input {
+            width: 80px;
+        }
+        
+        .weight-history {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            font-size: 0.85rem;
+            padding: 3px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .weight-unit {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .workout-date {
+            margin-bottom: 15px;
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header text-center">
+        <div class="container">
+            <h1><i class="fas fa-dumbbell"></i> FICHA DE TREINO</h1>
+            <p class="mb-0">B - ADAPTAÇÃO B</p>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Tabs para alternar entre ficha e gráficos -->
+        <ul class="nav nav-tabs" id="workoutTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="workout-tab" data-bs-toggle="tab" data-bs-target="#workout" type="button" role="tab">Ficha de Treino</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="progress-tab" data-bs-toggle="tab" data-bs-target="#progress" type="button" role="tab">Progresso</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="workoutTabsContent">
+            <!-- Tab 1: Ficha de Treino -->
+            <div class="tab-pane fade show active" id="workout" role="tabpanel">
+                <div class="workout-date" id="workoutDate"></div>
+                
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="total-exercises">8</div>
+                                <div class="stat-label">Exercícios</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="total-series">24</div>
+                                <div class="stat-label">Séries Totais</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="completed-exercises">0</div>
+                                <div class="stat-label">Concluídos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="total-weight">0</div>
+                                <div class="stat-label">Kg Totais</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="workout-container">
+                    <!-- Os exercícios serão inseridos aqui pelo JavaScript -->
+                </div>
+                
+                <div class="footer-text">
+                    <i class="fas fa-heartbeat"></i> BOM TREINO! <i class="fas fa-heartbeat"></i>
+                </div>
+            </div>
+            
+            <!-- Tab 2: Gráficos de Progresso -->
+            <div class="tab-pane fade" id="progress" role="tabpanel">
+                <div class="chart-container">
+                    <h3 class="chart-title">Progresso de Cargas (Últimos 7 Dias)</h3>
+                    <canvas id="weightChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 class="chart-title">Exercícios Concluídos</h3>
+                    <canvas id="completionChart"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 class="chart-title">Histórico de Treinos</h3>
+                    <div id="workout-history">
+                        <!-- Histórico será carregado aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <button class="btn btn-primary action-btn" onclick="resetToDefault()">
+            <i class="fas fa-redo"></i> Redefinir
+        </button>
+        <button class="btn btn-success action-btn" onclick="shareViaWhatsApp()">
+            <i class="fab fa-whatsapp"></i> Compartilhar
+        </button>
+        <button class="btn btn-warning action-btn" onclick="exportToPDF()">
+            <i class="fas fa-file-pdf"></i> PDF
+        </button>
+        <button class="btn btn-info action-btn" onclick="exportToExcel()">
+            <i class="fas fa-file-excel"></i> Excel
+        </button>
+    </div>
+    
+    <!-- Modal para compartilhamento -->
+    <div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="shareModalLabel">Compartilhar Ficha</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Link para compartilhar sua ficha de treino:</p>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" id="shareLink" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyShareLink()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p class="mb-0"><small>Este link contém todas as suas modificações na ficha de treino.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sheetjs/dist/xlsx.full.min.js"></script>
+    <script>
+        // Dados da ficha de treino com histórico de pesos
+        const defaultWorkout = [
+            { 
+                id: 1, 
+                name: "VOADOR", 
+                equipment: "31", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 2, 
+                name: "FLEXORA DE PE", 
+                equipment: "01", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 3, 
+                name: "CROSS CORDA TRICEPS", 
+                equipment: "10", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 4, 
+                name: "LEG 90", 
+                equipment: "04", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 5, 
+                name: "REMADA BAIXA", 
+                equipment: "24", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 6, 
+                name: "FLEXORA SENTADA", 
+                equipment: "11", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 7, 
+                name: "BICEPS ALTERNADO", 
+                equipment: "HALTERES", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            },
+            { 
+                id: 8, 
+                name: "LEG HORIZ.", 
+                equipment: "33", 
+                defaultSets: 3, 
+                sets: 3, 
+                defaultReps: "12 A 15", 
+                reps: "12 A 15",
+                weight: "",
+                weightHistory: [],
+                completed: false 
+            }
+        ];
+        
+        let workoutData = JSON.parse(JSON.stringify(defaultWorkout));
+        let workoutHistory = [];
+        let weightChart, completionChart;
+        
+        // Formatar data
+        function formatDate(date) {
+            return date.toLocaleDateString('pt-BR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        // Carregar dados salvos se existirem
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedData = localStorage.getItem('workoutData');
+            const savedHistory = localStorage.getItem('workoutHistory');
+            
+            if (savedData) {
+                try {
+                    workoutData = JSON.parse(savedData);
+                } catch (e) {
+                    console.error("Erro ao carregar dados salvos:", e);
+                }
+            }
+            
+            if (savedHistory) {
+                try {
+                    workoutHistory = JSON.parse(savedHistory);
+                } catch (e) {
+                    console.error("Erro ao carregar histórico:", e);
+                }
+            }
+            
+            // Atualizar data do treino
+            document.getElementById('workoutDate').textContent = formatDate(new Date());
+            
+            renderWorkout();
+            updateStats();
+            
+            // Verificar se há parâmetros na URL para carregar uma ficha compartilhada
+            const urlParams = new URLSearchParams(window.location.search);
+            const sharedData = urlParams.get('data');
+            if (sharedData) {
+                try {
+                    const decodedData = JSON.parse(atob(sharedData));
+                    workoutData = decodedData;
+                    renderWorkout();
+                    updateStats();
+                    saveToLocalStorage();
+                } catch (e) {
+                    console.error("Erro ao carregar dados compartilhados:", e);
+                }
+            }
+            
+            // Inicializar gráficos quando a tab de progresso for ativada
+            document.getElementById('progress-tab').addEventListener('shown.bs.tab', function() {
+                setTimeout(initializeCharts, 100);
+                renderWorkoutHistory();
+            });
+        });
+        
+        // Renderizar a ficha de treino
+        function renderWorkout() {
+            const container = document.getElementById('workout-container');
+            container.innerHTML = '';
+            
+            workoutData.forEach(exercise => {
+                const card = document.createElement('div');
+                card.className = `workout-card ${exercise.completed ? 'completed' : ''}`;
+                
+                // Gerar histórico de pesos formatado
+                let weightHistoryHTML = '';
+                if (exercise.weightHistory && exercise.weightHistory.length > 0) {
+                    weightHistoryHTML = `
+                        <div class="weight-history">
+                            <div class="detail-label">Histórico de Pesos:</div>
+                            ${exercise.weightHistory.slice(-3).reverse().map(item => 
+                                `<div class="history-item">${item.date}: ${item.weight} kg</div>`
+                            ).join('')}
+                        </div>
+                    `;
+                }
+                
+                card.innerHTML = `
+                    <div class="exercise-header">
+                        <div class="exercise-number">${exercise.id.toString().padStart(2, '0')}</div>
+                        <h5 class="mb-0">${exercise.name}</h5>
+                    </div>
+                    <div class="exercise-body">
+                        <div class="equipment-code">
+                            <div class="detail-label">CÓDIGO DO EQUIPAMENTO</div>
+                            <div class="detail-value">E: ${exercise.equipment}</div>
+                        </div>
+                        
+                        <div class="exercise-details">
+                            <div class="detail-item">
+                                <div class="detail-label">SÉRIES</div>
+                                <div class="detail-value">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" 
+                                               class="form-control form-control-sm" 
+                                               min="1" 
+                                               max="10" 
+                                               value="${exercise.sets}"
+                                               onchange="updateSets(${exercise.id}, this.value)">
+                                        <span class="input-group-text">S</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-label">REPETIÇÕES</div>
+                                <div class="detail-value">
+                                    <input type="text" 
+                                           class="form-control form-control-sm" 
+                                           value="${exercise.reps}"
+                                           onchange="updateReps(${exercise.id}, this.value)">
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-label">PESO <span class="weight-unit">(kg)</span></div>
+                                <div class="detail-value">
+                                    <div class="weight-input-group">
+                                        <input type="number" 
+                                               class="form-control form-control-sm weight-input" 
+                                               step="0.5"
+                                               min="0"
+                                               value="${exercise.weight || ''}"
+                                               placeholder="0"
+                                               onchange="updateWeight(${exercise.id}, this.value)">
+                                        <span class="input-group-text">kg</span>
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="saveWeightToHistory(${exercise.id})" title="Salvar peso no histórico">
+                                            <i class="fas fa-save"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${weightHistoryHTML}
+                        
+                        <div class="controls">
+                            <button class="btn btn-sm btn-custom" onclick="resetExercise(${exercise.id})">
+                                <i class="fas fa-undo"></i> Padrão
+                            </button>
+                            
+                            <div class="complete-checkbox">
+                                <input type="checkbox" 
+                                       class="form-check-input" 
+                                       id="complete-${exercise.id}"
+                                       ${exercise.completed ? 'checked' : ''}
+                                       onchange="toggleComplete(${exercise.id}, this.checked)">
+                                <label class="form-check-label" for="complete-${exercise.id}">
+                                    Exercício Concluído
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        // Atualizar séries
+        function updateSets(id, value) {
+            const exercise = workoutData.find(e => e.id === id);
+            if (exercise) {
+                exercise.sets = parseInt(value) || 1;
+                saveToLocalStorage();
+                updateStats();
+            }
+        }
+        
+        // Atualizar repetições
+        function updateReps(id, value) {
+            const exercise = workoutData.find(e => e.id === id);
+            if (exercise) {
+                exercise.reps = value || exercise.defaultReps;
+                saveToLocalStorage();
+            }
+        }
+        
+        // Atualizar peso
+        function updateWeight(id, value) {
+            const exercise = workoutData.find(e => e.id === id);
+            if (exercise) {
+                exercise.weight = value;
+                saveToLocalStorage();
+                updateStats();
+            }
+        }
+        
+        // Salvar peso no histórico
+        function saveWeightToHistory(id) {
+            const exercise = workoutData.find(e => e.id === id);
+            if (exercise && exercise.weight) {
+                const today = new Date();
+                const dateStr = today.toLocaleDateString('pt-BR');
+                
+                exercise.weightHistory.push({
+                    date: dateStr,
+                    weight: parseFloat(exercise.weight)
+                });
+                
+                // Limitar histórico aos últimos 10 registros
+                if (exercise.weightHistory.length > 10) {
+                    exercise.weightHistory = exercise.weightHistory.slice(-10);
+                }
+                
+                renderWorkout();
+                saveToLocalStorage();
+                
+                // Se estiver na tab de progresso, atualizar gráficos
+                if (document.getElementById('progress-tab').classList.contains('active')) {
+                    initializeCharts();
+                }
+            }
+        }
+        
+        // Redefinir um exercício para os valores padrão
+        function resetExercise(id) {
+            const exercise = workoutData.find(e => e.id === id);
+            if (exercise) {
+                exercise.sets = exercise.defaultSets;
+                exercise.reps = exercise.defaultReps;
+                exercise.weight = "";
+                exercise.completed = false;
+                renderWorkout();
+                saveToLocalStorage();
+                updateStats();
+            }
+        }
+        
+        // Alternar estado de conclusão
+        function toggleComplete(id, checked) {
+            const exercise = workoutData.find(e => e.id === id);
+            if (exercise) {
+                exercise.completed = checked;
+                
+                // Se marcou como concluído e tem peso, salvar no histórico de treinos
+                if (checked) {
+                    saveWorkoutToHistory();
+                }
+                
+                saveToLocalStorage();
+                updateStats();
+                
+                // Atualizar visual do cartão
+                const card = document.querySelector(`.workout-card:nth-child(${id})`);
+                if (checked) {
+                    card.classList.add('completed');
+                } else {
+                    card.classList.remove('completed');
+                }
+            }
+        }
+        
+        // Salvar treino no histórico
+        function saveWorkoutToHistory() {
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('pt-BR');
+            
+            // Verificar se já existe um treino para hoje
+            const existingIndex = workoutHistory.findIndex(item => item.date === dateStr);
+            
+            const workoutSummary = {
+                date: dateStr,
+                exercisesCompleted: workoutData.filter(e => e.completed).length,
+                totalExercises: workoutData.length,
+                totalWeight: workoutData.reduce((sum, ex) => {
+                    return sum + (parseFloat(ex.weight) || 0) * ex.sets;
+                }, 0),
+                exercises: workoutData.map(ex => ({
+                    name: ex.name,
+                    sets: ex.sets,
+                    reps: ex.reps,
+                    weight: ex.weight,
+                    completed: ex.completed
+                }))
+            };
+            
+            if (existingIndex >= 0) {
+                workoutHistory[existingIndex] = workoutSummary;
+            } else {
+                workoutHistory.push(workoutSummary);
+            }
+            
+            // Limitar histórico aos últimos 30 dias
+            if (workoutHistory.length > 30) {
+                workoutHistory = workoutHistory.slice(-30);
+            }
+            
+            localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+        }
+        
+        // Redefinir toda a ficha para os valores padrão
+        function resetToDefault() {
+            if (confirm("Tem certeza que deseja redefinir toda a ficha para os valores padrão?")) {
+                workoutData = JSON.parse(JSON.stringify(defaultWorkout));
+                renderWorkout();
+                saveToLocalStorage();
+                updateStats();
+            }
+        }
+        
+        // Atualizar estatísticas
+        function updateStats() {
+            const totalExercises = workoutData.length;
+            const totalSeries = workoutData.reduce((sum, exercise) => sum + exercise.sets, 0);
+            const completedExercises = workoutData.filter(exercise => exercise.completed).length;
+            const totalWeight = workoutData.reduce((sum, exercise) => {
+                const weight = parseFloat(exercise.weight) || 0;
+                return sum + weight * exercise.sets;
+            }, 0);
+            
+            document.getElementById('total-exercises').textContent = totalExercises;
+            document.getElementById('total-series').textContent = totalSeries;
+            document.getElementById('completed-exercises').textContent = completedExercises;
+            document.getElementById('total-weight').textContent = totalWeight.toFixed(1);
+        }
+        
+        // Inicializar gráficos
+        function initializeCharts() {
+            // Dados para os gráficos (últimos 7 dias)
+            const last7Days = [];
+            const weightData = [];
+            const completionData = [];
+            
+            const today = new Date();
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(today.getDate() - i);
+                const dateStr = date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+                last7Days.push(dateStr);
+                
+                // Encontrar treino para esta data
+                const workoutForDate = workoutHistory.find(item => {
+                    const itemDate = new Date(item.date.split('/').reverse().join('-'));
+                    return itemDate.toDateString() === date.toDateString();
+                });
+                
+                weightData.push(workoutForDate ? workoutForDate.totalWeight : 0);
+                completionData.push(workoutForDate ? (workoutForDate.exercisesCompleted / workoutForDate.totalExercises) * 100 : 0);
+            }
+            
+            // Gráfico de pesos
+            const weightCtx = document.getElementById('weightChart').getContext('2d');
+            
+            if (weightChart) {
+                weightChart.destroy();
+            }
+            
+            weightChart = new Chart(weightCtx, {
+                type: 'line',
+                data: {
+                    labels: last7Days,
+                    datasets: [{
+                        label: 'Carga Total (kg)',
+                        data: weightData,
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Kilogramas (kg)'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de conclusão
+            const completionCtx = document.getElementById('completionChart').getContext('2d');
+            
+            if (completionChart) {
+                completionChart.destroy();
+            }
+            
+            completionChart = new Chart(completionCtx, {
+                type: 'bar',
+                data: {
+                    labels: last7Days,
+                    datasets: [{
+                        label: 'Exercícios Concluídos (%)',
+                        data: completionData,
+                        backgroundColor: 'rgba(46, 204, 113, 0.7)',
+                        borderColor: '#27ae60',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Porcentagem (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Renderizar histórico de treinos
+        function renderWorkoutHistory() {
+            const container = document.getElementById('workout-history');
+            
+            if (workoutHistory.length === 0) {
+                container.innerHTML = '<p class="text-center">Nenhum treino registrado ainda.</p>';
+                return;
+            }
+            
+            // Ordenar do mais recente para o mais antigo
+            const sortedHistory = [...workoutHistory].reverse();
+            
+            let html = '<div class="list-group">';
+            
+            sortedHistory.forEach((workout, index) => {
+                const completionRate = Math.round((workout.exercisesCompleted / workout.totalExercises) * 100);
+                
+                html += `
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">${workout.date}</h5>
+                            <small>${completionRate}% concluído</small>
+                        </div>
+                        <p class="mb-1">
+                            <strong>${workout.exercisesCompleted}/${workout.totalExercises}</strong> exercícios completados<br>
+                            <strong>${workout.totalWeight.toFixed(1)} kg</strong> de carga total
+                        </p>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        // Salvar no localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('workoutData', JSON.stringify(workoutData));
+        }
+        
+        // Compartilhar via WhatsApp
+        function shareViaWhatsApp() {
+            // Gerar um link único com os dados
+            const dataStr = JSON.stringify(workoutData);
+            const encodedData = btoa(dataStr);
+            const shareUrl = `${window.location.origin}${window.location.pathname}?data=${encodedData}`;
+            
+            // Mostrar modal com o link
+            document.getElementById('shareLink').value = shareUrl;
+            const shareModal = new bootstrap.Modal(document.getElementById('shareModal'));
+            shareModal.show();
+        }
+        
+        // Copiar link para a área de transferência
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            shareLink.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            
+            const originalText = shareLink.nextElementSibling.innerHTML;
+            shareLink.nextElementSibling.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+            setTimeout(() => {
+                shareLink.nextElementSibling.innerHTML = originalText;
+            }, 2000);
+        }
+        
+        // Exportar para PDF
+        function exportToPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Título
+            doc.setFontSize(18);
+            doc.text("FICHA DE TREINO - ADAPTAÇÃO B", 105, 20, { align: 'center' });
+            
+            // Data
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('pt-BR');
+            doc.setFontSize(10);
+            doc.text(`Data: ${dateStr}`, 20, 30);
+            
+            // Cabeçalho da tabela
+            doc.setFontSize(12);
+            doc.text("EXERCÍCIO", 20, 50);
+            doc.text("EQUIP.", 70, 50);
+            doc.text("SÉRIES", 90, 50);
+            doc.text("REPS", 110, 50);
+            doc.text("PESO", 130, 50);
+            doc.text("CONCLUÍDO", 160, 50);
+            
+            // Linhas dos exercícios
+            let yPos = 60;
+            workoutData.forEach((exercise, index) => {
+                doc.setFontSize(10);
+                doc.text(`${exercise.id.toString().padStart(2, '0')}. ${exercise.name}`, 20, yPos);
+                doc.text(exercise.equipment, 70, yPos);
+                doc.text(exercise.sets.toString(), 90, yPos);
+                doc.text(exercise.reps, 110, yPos);
+                doc.text(exercise.weight ? `${exercise.weight} kg` : "-", 130, yPos);
+                doc.text(exercise.completed ? "✓" : "✗", 160, yPos);
+                
+                yPos += 10;
+                
+                // Adicionar nova página se necessário
+                if (yPos > 280 && index < workoutData.length - 1) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+            });
+            
+            // Estatísticas
+            yPos += 10;
+            const totalWeight = workoutData.reduce((sum, ex) => sum + (parseFloat(ex.weight) || 0) * ex.sets, 0);
+            doc.text(`Carga total: ${totalWeight.toFixed(1)} kg`, 20, yPos);
+            yPos += 7;
+            doc.text(`Exercícios concluídos: ${workoutData.filter(ex => ex.completed).length}/${workoutData.length}`, 20, yPos);
+            
+            // Rodapé
+            doc.setFontSize(10);
+            doc.text("BOM TREINO!", 105, 290, { align: 'center' });
+            
+            // Salvar o PDF
+            doc.save(`ficha_treino_${dateStr.replace(/\//g, '_')}.pdf`);
+        }
+        
+        // Exportar para Excel
+        function exportToExcel() {
+            // Preparar dados para a planilha
+            const worksheetData = [
+                ["FICHA DE TREINO - ADAPTAÇÃO B"],
+                [""],
+                ["Data", new Date().toLocaleDateString('pt-BR')],
+                [""],
+                ["ID", "EXERCÍCIO", "CÓD. EQUIPAMENTO", "SÉRIES", "REPETIÇÕES", "PESO (kg)", "CONCLUÍDO"]
+            ];
+            
+            workoutData.forEach(exercise => {
+                worksheetData.push([
+                    exercise.id.toString().padStart(2, '0'),
+                    exercise.name,
+                    exercise.equipment,
+                    exercise.sets,
+                    exercise.reps,
+                    exercise.weight || "-",
+                    exercise.completed ? "Sim" : "Não"
+                ]);
+            });
+            
+            worksheetData.push([""]);
+            const totalWeight = workoutData.reduce((sum, ex) => sum + (parseFloat(ex.weight) || 0) * ex.sets, 0);
+            worksheetData.push(["Total de exercícios:", workoutData.length]);
+            worksheetData.push(["Total de séries:", workoutData.reduce((sum, ex) => sum + ex.sets, 0)]);
+            worksheetData.push(["Exercícios concluídos:", workoutData.filter(ex => ex.completed).length]);
+            worksheetData.push(["Carga total:", `${totalWeight.toFixed(1)} kg`]);
+            
+            // Criar a planilha
+            const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Ficha de Treino");
+            
+            // Gerar o arquivo
+            const dateStr = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(workbook, `ficha_treino_${dateStr}.xlsx`);
+        }
+    </script>
+</body>
+</html>
